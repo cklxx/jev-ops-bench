@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pt
+*.pth
+*.safetensors
+*.tar.gz
+*.zip
+.DS_Store
+rcaeval_raw/
+saved_*/
+.ipynb_checkpoints/

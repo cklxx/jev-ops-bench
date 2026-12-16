@@ -1,0 +1,204 @@
+{
+  "numeric_names": [
+    "cpu_max_z",
+    "cpu_p90_z",
+    "cpu_max_lr",
+    "cpu_frac_spike",
+    "mem_max_z",
+    "mem_p90_z",
+    "mem_max_lr",
+    "mem_frac_spike",
+    "diskio_max_z",
+    "diskio_p90_z",
+    "diskio_max_lr",
+    "diskio_frac_spike",
+    "socket_max_z",
+    "socket_p90_z",
+    "socket_max_lr",
+    "socket_frac_spike",
+    "latency-50_max_z",
+    "latency-50_p90_z",
+    "latency-50_max_lr",
+    "latency-50_frac_spike",
+    "latency-90_max_z",
+    "latency-90_p90_z",
+    "latency-90_max_lr",
+    "latency-90_frac_spike",
+    "error_max_z",
+    "error_p90_z",
+    "error_max_lr",
+    "error_frac_spike",
+    "workload_max_z",
+    "workload_p90_z",
+    "workload_max_lr",
+    "workload_frac_spike",
+    "log_total_ratio",
+    "log_err_ratio",
+    "log_err_rate_delta",
+    "log_new_err_frac",
+    "log_disk_kw",
+    "log_net_kw"
+  ],
+  "labels": [
+    "normal",
+    "cpu",
+    "mem",
+    "disk",
+    "delay",
+    "loss",
+    "socket"
+  ],
+  "letters": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G"
+  ],
+  "adjusted_normal_windows": 0,
+  "missing_optional_files": [
+    "re2tt_ts-auth-service_cpu_1/logs.parquet"
+  ],
+  "splits": {
+    "train_ID": {
+      "n_samples": 160,
+      "class_counts": {
+        "cpu": 20,
+        "delay": 20,
+        "disk": 20,
+        "loss": 20,
+        "mem": 20,
+        "normal": 40,
+        "socket": 20
+      },
+      "system_counts": {
+        "re2ob": 82,
+        "re2ss": 78
+      },
+      "word_len_min_med_max": [
+        70,
+        113,
+        147
+      ]
+    },
+    "test_ID": {
+      "n_samples": 80,
+      "class_counts": {
+        "cpu": 10,
+        "delay": 10,
+        "disk": 10,
+        "loss": 10,
+        "mem": 10,
+        "normal": 20,
+        "socket": 10
+      },
+      "system_counts": {
+        "re2ob": 42,
+        "re2ss": 38
+      },
+      "word_len_min_med_max": [
+        70,
+        112,
+        134
+      ]
+    },
+    "online_OOD": {
+      "n_samples": 64,
+      "class_counts": {
+        "cpu": 8,
+        "delay": 8,
+        "disk": 8,
+        "loss": 8,
+        "mem": 8,
+        "normal": 16,
+        "socket": 8
+      },
+      "system_counts": {
+        "re2tt": 64
+      },
+      "word_len_min_med_max": [
+        101,
+        127,
+        146
+      ]
+    },
+    "test_OOD": {
+      "n_samples": 56,
+      "class_counts": {
+        "cpu": 7,
+        "delay": 7,
+        "disk": 7,
+        "loss": 7,
+        "mem": 7,
+        "normal": 14,
+        "socket": 7
+      },
+      "system_counts": {
+        "re2tt": 56
+      },
+      "word_len_min_med_max": [
+        101,
+        127,
+        146
+      ]
+    }
+  },
+  "sample_prompts": {
+    "re2ob__normal": {
+      "sample_id": "re2ob_emailservice_disk_3__normal",
+      "label": "normal",
+      "letter": "A",
+      "prompt": "Microservice Alert Triage & Root Cause Classification\nCompare the 180s Alert Window against the 180s Baseline Window:\nMetric Peaks (max_z): cpu=+0.5, mem=+0.7, diskio=+50.0, socket=+0.0, latency-50=+1.7, latency-90=+3.4, error=+0.0, workload=+0.4\nTop Metric Anomalies:\n- redis.diskio: z=+50.0 (0.0000 -> 2242)\n- paymentservice.latency-90: z=+3.4 (0.0051 -> 0.0066)\n- checkoutservice.latency-50: z=+1.7 (0.0965 -> 0.12)\nLog Signals: total_ratio=0.69, err_ratio=0.00, err_rate_delta=+0.000, new_err_frac=0.00, disk_kw=+0.00, net_kw=+0.00\nTop Error/Warning Logs:\n- None\nDiagnose the root cause category:\nA=normal (false alarm / healthy baseline), B=cpu, C=mem, D=disk, E=delay, F=loss, G=socket\nAnswer (single letter A-G):"
+    },
+    "re2ob__disk": {
+      "sample_id": "re2ob_emailservice_disk_2__fault",
+      "label": "disk",
+      "letter": "D",
+      "prompt": "Microservice Alert Triage & Root Cause Classification\nCompare the 180s Alert Window against the 180s Baseline Window:\nMetric Peaks (max_z): cpu=+50.0, mem=+50.0, diskio=+50.0, socket=+0.0, latency-50=+50.0, latency-90=+50.0, error=+0.0, workload=+0.0\nTop Metric Anomalies:\n- emailservice.cpu: z=+50.0 (0.31 -> 16.3)\n- emailservice.mem: z=+50.0 (42362948 -> 234740645)\n- emailservice.diskio: z=+50.0 (0.0000 -> 8177551676)\n- emailservice.latency-50: z=+50.0 (0.0030 -> 0.0220)\n- emailservice.latency-90: z=+50.0 (0.0047 -> 0.0794)\n- checkoutservice.latency-50: z=+4.4 (0.0857 -> 0.13)\nLog Signals: total_ratio=0.68, err_ratio=0.41, err_rate_delta=+0.000, new_err_frac=0.00, disk_kw=+0.00, net_kw=+0.00\nTop Error/Warning Logs:\n- [redis] 80:C 18 Jan 2024 18:37:55.057 * DB saved on disk (x1)\nDiagnose the root cause category:\nA=normal (false alarm / healthy baseline), B=cpu, C=mem, D=disk, E=delay, F=loss, G=socket\nAnswer (single letter A-G):"
+    },
+    "re2ob__delay": {
+      "sample_id": "re2ob_productcatalogservice_delay_2__fault",
+      "label": "delay",
+      "letter": "E",
+      "prompt": "Microservice Alert Triage & Root Cause Classification\nCompare the 180s Alert Window against the 180s Baseline Window:\nMetric Peaks (max_z): cpu=-0.5, mem=+1.2, diskio=+0.0, socket=+4.5, latency-50=+50.0, latency-90=+50.0, error=+0.0, workload=-0.6\nTop Metric Anomalies:\n- frontend.latency-50: z=+50.0 (0.0457 -> 1.11)\n- productcatalogservice.latency-50: z=+50.0 (0.0018 -> 0.0319)\n- recommendationservice.latency-50: z=+50.0 (0.0070 -> 0.14)\n- checkoutservice.latency-90: z=+50.0 (0.21 -> 1.00)\n- frontend.latency-90: z=+50.0 (0.17 -> 1.98)\n- productcatalogservice.latency-90: z=+50.0 (0.0044 -> 0.19)\nLog Signals: total_ratio=0.58, err_ratio=0.69, err_rate_delta=+0.000, new_err_frac=1.00, disk_kw=+0.69, net_kw=+0.00\nTop Error/Warning Logs:\n- [redis] NEW 31:C 17 Jan 2024 18:02:21.096 * DB saved on disk (x1)\nDiagnose the root cause category:\nA=normal (false alarm / healthy baseline), B=cpu, C=mem, D=disk, E=delay, F=loss, G=socket\nAnswer (single letter A-G):"
+    },
+    "re2ss__normal": {
+      "sample_id": "re2ss_user_cpu_1__normal",
+      "label": "normal",
+      "letter": "A",
+      "prompt": "Microservice Alert Triage & Root Cause Classification\nCompare the 180s Alert Window against the 180s Baseline Window:\nMetric Peaks (max_z): cpu=+0.5, mem=+1.0, diskio=+50.0, socket=+2.1, latency-50=+0.6, latency-90=+5.8, error=+0.0, workload=-0.3\nTop Metric Anomalies:\n- session-db.diskio: z=+50.0 (0.0000 -> 6299)\n- orders.latency-90: z=+5.8 (0.0488 -> 0.0629)\n- payment.socket: z=+2.1 (4.00 -> 4.42)\nLog Signals: total_ratio=0.69, err_ratio=0.72, err_rate_delta=+0.004, new_err_frac=0.00, disk_kw=+0.07, net_kw=+0.07\nTop Error/Warning Logs:\n- [carts] java.net.UnknownHostException: zipkin (x9)\n- [carts] at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:184) ~[na:1.8.0_372] (x9)\n- [carts] at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392) ~[na:1.8.0_372] (x9)\nDiagnose the root cause category:\nA=normal (false alarm / healthy baseline), B=cpu, C=mem, D=disk, E=delay, F=loss, G=socket\nAnswer (single letter A-G):"
+    },
+    "re2ss__disk": {
+      "sample_id": "re2ss_orders_disk_1__fault",
+      "label": "disk",
+      "letter": "D",
+      "prompt": "Microservice Alert Triage & Root Cause Classification\nCompare the 180s Alert Window against the 180s Baseline Window:\nMetric Peaks (max_z): cpu=+26.4, mem=+12.8, diskio=+5.0, socket=+1.2, latency-50=+3.1, latency-90=+3.4, error=+50.0, workload=+22.6\nTop Metric Anomalies:\n- front-end.error: z=+50.0 (0.0000 -> 3.17)\n- orders.error: z=+50.0 (0.0000 -> 6.42)\n- orders.cpu: z=+26.4 (2.41 -> 43.9)\n- catalogue-db.cpu: z=+25.9 (0.19 -> 0.56)\n- orders.workload: z=+22.6 (1.99 -> 6.85)\n- orders.latency-50: z=-15.4 (0.0369 -> 0.0084)\nLog Signals: total_ratio=0.24, err_ratio=0.36, err_rate_delta=+0.041, new_err_frac=0.96, disk_kw=-2.28, net_kw=-0.96\nTop Error/Warning Logs:\n- [front-end] NEW Order response: \"upstream connect error or disconnect/reset before headers. reset reason: remote connection fa (x73)\n- [queue-master] NEW org.springframework.amqp.AmqpIOException: java.net.UnknownHostException: rabbitmq (x11)\n- [queue-master] NEW at org.springframework.amqp.rabbit.support.RabbitExceptionTranslator.convertRabbitAccessException(RabbitExcept (x11)\nDiagnose the root cause category:\nA=normal (false alarm / healthy baseline), B=cpu, C=mem, D=disk, E=delay, F=loss, G=socket\nAnswer (single letter A-G):"
+    },
+    "re2ss__delay": {
+      "sample_id": "re2ss_orders_delay_3__fault",
+      "label": "delay",
+      "letter": "E",
+      "prompt": "Microservice Alert Triage & Root Cause Classification\nCompare the 180s Alert Window against the 180s Baseline Window:\nMetric Peaks (max_z): cpu=+0.5, mem=+0.4, diskio=+0.2, socket=+8.2, latency-50=+50.0, latency-90=+50.0, error=+0.0, workload=+0.0\nTop Metric Anomalies:\n- orders.latency-50: z=+50.0 (0.0368 -> 0.84)\n- shipping.latency-50: z=+50.0 (0.0031 -> 0.0332)\n- orders.latency-90: z=+50.0 (0.0474 -> 1.86)\n- payment.latency-90: z=+50.0 (0.0045 -> 0.18)\n- shipping.latency-90: z=+50.0 (0.0047 -> 0.19)\n- user.latency-90: z=+50.0 (0.0090 -> 0.12)\nLog Signals: total_ratio=0.68, err_ratio=0.67, err_rate_delta=-0.001, new_err_frac=0.00, disk_kw=-0.02, net_kw=-0.06\nTop Error/Warning Logs:\n- [carts] java.net.UnknownHostException: zipkin (x6)\n- [carts] at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:184) ~[na:1.8.0_372] (x6)\n- [carts] at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392) ~[na:1.8.0_372] (x6)\nDiagnose the root cause category:\nA=normal (false alarm / healthy baseline), B=cpu, C=mem, D=disk, E=delay, F=loss, G=socket\nAnswer (single letter A-G):"
+    },
+    "re2tt__normal": {
+      "sample_id": "re2tt_ts-train-service_disk_1__normal",
+      "label": "normal",
+      "letter": "A",
+      "prompt": "Microservice Alert Triage & Root Cause Classification\nCompare the 180s Alert Window against the 180s Baseline Window:\nMetric Peaks (max_z): cpu=+9.3, mem=+0.4, diskio=+0.5, socket=+1.7, latency-50=+1.2, latency-90=+9.0, error=+0.0, workload=+0.6\nTop Metric Anomalies:\n- ts-assurance-service.cpu: z=+9.3 (0.30 -> 0.99)\n- ts-order-other-service.latency-90: z=+9.0 (0.0099 -> 0.0156)\n- ts-preserve-service.latency-90: z=-3.2 (0.83 -> 0.52)\n- ts-preserve-service.latency-50: z=-1.8 (0.45 -> 0.39)\n- ts-user-service.latency-50: z=-1.7 (0.0127 -> 0.0095)\n- ts-inside-payment-service.socket: z=+1.7 (7.14 -> 7.76)\nLog Signals: total_ratio=0.68, err_ratio=0.55, err_rate_delta=-0.000, new_err_frac=0.12, disk_kw=+0.00, net_kw=+0.00\nTop Error/Warning Logs:\n- [ts-inside-payment-service] NEW 2024-01-23 11:33:13.114 INFO 1 --- [o-18673-exec-10] i.service.InsidePaymentServiceImpl : [Inside Payment Serv (x1)\n- [ts-inside-payment-service] 2024-01-23 11:32:51.656 INFO 1 --- [io-18673-exec-1] i.service.InsidePaymentServiceImpl : [Inside Payment Serv (x1)\nDiagnose the root cause category:\nA=normal (false alarm / healthy baseline), B=cpu, C=mem, D=disk, E=delay, F=loss, G=socket\nAnswer (single letter A-G):"
+    },
+    "re2tt__disk": {
+      "sample_id": "re2tt_ts-travel-service_disk_3__fault",
+      "label": "disk",
+      "letter": "D",
+      "prompt": "Microservice Alert Triage & Root Cause Classification\nCompare the 180s Alert Window against the 180s Baseline Window:\nMetric Peaks (max_z): cpu=+27.9, mem=+19.1, diskio=+50.0, socket=+4.5, latency-50=+5.7, latency-90=+26.6, error=+0.0, workload=+0.6\nTop Metric Anomalies:\n- ts-travel-service.diskio: z=+50.0 (52887 -> 12901028199)\n- ts-travel-service.cpu: z=+27.9 (1.66 -> 21.5)\n- ts-travel-service.latency-90: z=+26.6 (0.0879 -> 0.20)\n- ts-travel-service.mem: z=+19.1 (266224549 -> 519937934)\n- ts-inside-payment-service.latency-90: z=+7.8 (0.0235 -> 0.0326)\n- ts-travel2-service.diskio: z=+7.4 (50162 -> 160572)\nLog Signals: total_ratio=0.69, err_ratio=0.64, err_rate_delta=-0.000, new_err_frac=0.00, disk_kw=+0.00, net_kw=+0.00\nTop Error/Warning Logs:\n- [ts-inside-payment-service] 2024-01-25 01:06:21.283 INFO 1 --- [io-18673-exec-6] i.service.InsidePaymentServiceImpl : [Inside Payment Serv (x1)\n- [ts-inside-payment-service] 2024-01-25 01:06:34.303 INFO 1 --- [o-18673-exec-10] i.service.InsidePaymentServiceImpl : [Inside Payment Serv (x1)\nDiagnose the root cause category:\nA=normal (false alarm / healthy baseline), B=cpu, C=mem, D=disk, E=delay, F=loss, G=socket\nAnswer (single letter A-G):"
+    },
+    "re2tt__delay": {
+      "sample_id": "re2tt_ts-route-service_delay_3__fault",
+      "label": "delay",
+      "letter": "E",
+      "prompt": "Microservice Alert Triage & Root Cause Classification\nCompare the 180s Alert Window against the 180s Baseline Window:\nMetric Peaks (max_z): cpu=+18.6, mem=+0.2, diskio=+0.5, socket=+7.0, latency-50=+50.0, latency-90=+50.0, error=+0.0, workload=-0.1\nTop Metric Anomalies:\n- ts-admin-travel-service.latency-50: z=+50.0 (0.18 -> 2.81)\n- ts-food-service.latency-50: z=+50.0 (0.0371 -> 0.29)\n- ts-route-service.latency-50: z=+50.0 (0.0032 -> 0.19)\n- ts-seat-service.latency-50: z=+50.0 (0.0400 -> 0.31)\n- ts-travel-service.latency-50: z=+50.0 (0.0129 -> 0.24)\n- ts-travel2-service.latency-50: z=+50.0 (0.0182 -> 0.23)\nLog Signals: total_ratio=0.54, err_ratio=0.51, err_rate_delta=-0.000, new_err_frac=0.00, disk_kw=+0.00, net_kw=+0.00\nTop Error/Warning Logs:\n- [ts-inside-payment-service] 2024-01-24 10:41:34.756 INFO 1 --- [io-18673-exec-5] i.service.InsidePaymentServiceImpl : [Inside Payment Serv (x1)\n- [ts-inside-payment-service] 2024-01-24 10:41:52.380 INFO 1 --- [o-18673-exec-10] i.service.InsidePaymentServiceImpl : [Inside Payment Serv (x1)\nDiagnose the root cause category:\nA=normal (false alarm / healthy baseline), B=cpu, C=mem, D=disk, E=delay, F=loss, G=socket\nAnswer (single letter A-G):"
+    }
+  }
+}
