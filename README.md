@@ -23,11 +23,14 @@ jev-ops-bench/
 │       └── v3_jev_v2_results.json
 └── rcaeval_bench/
     ├── rcaeval_stage0_build_dataset.py # HF downloader + PyArrow RE2 regex log/metric extractor
-    ├── rcaeval_stage1_bench.py         # 4-tier benchmark (Tabular ML / Native 0&7-shot / Frozen+Head / LoRA+RLCD+)
+    ├── rcaeval_stage1_bench.py         # V1 4-tier benchmark (Tabular ML / Native 0&7-shot / Frozen+Head / LoRA+RLCD+)
+    ├── rcaeval_v2_evolve.py            # V2 scale-invariant prior fusion + compact prompt + 3-arm Verifier RLCD+ ablation
     └── results/
         ├── rcaeval_dataset.json        # 360 leak-free multi-modal samples (train_ID=160, test_ID=80, online_OOD=64, test_OOD=56)
         ├── rcaeval_dataset_summary.json
-        └── rcaeval_results.json
+        ├── rcaeval_results.json
+        ├── rcaeval_v2_results.json
+        └── v2_run.log
 ```
 
 ---
@@ -70,6 +73,33 @@ Trained on **Regime A** (normal workload) and evaluated under **Regime B** (cach
 
 ---
 
+## 3. RCAEval V2: Scale-Invariant Fusion & 3-Arm Verifier Ablation (`rcaeval_v2_evolve.py`)
+
+Diagnosing V1's cross-system domain shift revealed that `Train Ticket` (`~45` microservices, JVM pre-allocated heaps) shrinks raw cluster-fraction features (`p90_z`, `frac_spike`) 2–4× relative to `Online Boutique` / `Sock Shop` (`~11–14` services). V2 introduces:
+
+1. **Scale- & Cluster-Size-Invariant 38d Features (`build_inv38`)**: Replaces brittle raw cluster averages with peak-intensity log-ratios, max/second-max service contrast ratios, and modality dominance indicators (`T0_LogReg_Inv38` prior trained strictly on `train_ID`).
+2. **Compact Prompt (`<=309` BPE tokens vs V1 `588`)**: Enables `MICRO_BS=4` on 22 GB L4 (`18.95 GB` peak VRAM) with residual prior skip (`JevV3AlertHead`).
+3. **3-Arm Verifier Ablation (`4` RLCD+ rounds on `online_OOD=64`, zero leakage to `test_OOD=56`)**:
+   - **Arm A (`L1_ONLY`)**: ZERO labels of any kind on `online_OOD`; distills solely from a zero-training physical ratio probe (`l1_scale_free_probe`).
+   - **Arm B (`L1 + L2`)**: ZERO multi-class root-cause labels; pairs `L1` probe with delayed binary escalation checks (`is_real_fault`, 3× FN penalty).
+   - **Arm C (`L1 + L2 + L3`)**: Full hybrid verifier combining Top-2 runbook grounding (`L3`), counterfactual `L1` physical hints on misses, and delayed binary escalation (`L2`).
+
+| Tier / Arm | ID Acc7 | ID Fault6 | ID Brier | ID ECE | OOD Acc7 | OOD Fault6 | OOD DiskRec | OOD Brier ↓ | OOD ECE ↓ | OOD FN@0.8 | OOD `τ=0.80` Acc@Cov |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `T0_LogReg_Inv38` (CPU) | 90.0% | 86.7% | 0.135 | 0.136 | 71.4% | 64.3% | 85.7% | 0.394 | 0.118 | 1 | 92.3% @ 46.4% |
+| `T0_RF_Inv38` (CPU) | 92.5% | 90.0% | 0.169 | 0.165 | 67.9% | 64.3% | 57.1% | 0.488 | 0.137 | **0** | 100% @ 7.1% |
+| `T0_HGB_Inv38` (CPU) | 91.2% | 88.3% | 0.125 | 0.042 | 57.1% | 61.9% | 42.9% | 0.773 | 0.400 | **0** | 58.7% @ 82.1% |
+| `L1_PhysicsProbe_ZeroShot` | 75.0% | 66.7% | 0.367 | 0.060 | 58.9% | 52.4% | **100%** | 0.536 | 0.147 | 1 | 79.2% @ 42.9% |
+| `T2_V3_FrozenHybrid` | 92.5% | 90.0% | **0.095** | 0.027 | 64.3% | 54.8% | 57.1% | 0.528 | 0.186 | 1 | 75.7% @ 66.1% |
+| `T3a_V3_LoRA_ID` (`r=16`) | 90.0% | 86.7% | 0.113 | 0.068 | 64.3% | 54.8% | 28.6% | 0.473 | 0.170 | 1 | 82.4% @ 60.7% |
+| `T3b_ArmA_L1ProbeOnly` (0 labels) | **93.8%** | **91.7%** | 0.131 | 0.056 | 64.3% | 54.8% | 85.7% | 0.546 | 0.210 | **0** | 78.8% @ 58.9% |
+| `T3b_ArmB_L1_L2_Esc` (binary only) | 90.0% | 86.7% | 0.156 | 0.054 | 66.1% | 57.1% | 85.7% | 0.488 | 0.174 | 1 | 78.4% @ 66.1% |
+| **`T3b_ArmC_L1_L2_L3_Hybrid`** | **92.5%** | **90.0%** | 0.110 | **0.016** | **87.5%** | **85.7%** | **100%** | **0.209** | **0.072** | 1 | **93.3% @ 80.4%** |
+
+*(Across 4 evolution rounds in Arm C, `online_OOD` Top-1 climbed monotonically `71.9% -> 82.8% -> 85.9% -> 90.6% -> 92.2% post` with `93.8%` Top-2 hit; on held-out `test_OOD`, Arm C outperforms V1 `T3b` by **+23.2 pp** (`87.5%` vs `64.3%`), cuts Brier by **55%** (`0.465 -> 0.209`), and reaches **`94.1%` accuracy at `60.7%` coverage** under `τ=0.90`.)*
+
+---
+
 ## Quick Start (Reproducing RCAEval Benchmark)
 
 ```bash
@@ -79,6 +109,11 @@ RCAEVAL_OUT_DATA=./rcaeval_bench/results/rcaeval_dataset.json \
 RCAEVAL_OUT_SUMMARY=./rcaeval_bench/results/rcaeval_dataset_summary.json \
 python3 rcaeval_bench/rcaeval_stage0_build_dataset.py
 
-# 2. Run 4-tier evaluation (Tier 0 CPU -> Tier 1 Native -> Tier 2 Frozen+Head -> Tier 3 LoRA+RLCD+)
+# 2. Run V1 4-tier evaluation (Tier 0 CPU -> Tier 1 Native -> Tier 2 Frozen+Head -> Tier 3 LoRA+RLCD+)
 python3 rcaeval_bench/rcaeval_stage1_bench.py
+
+# 3. Run V2 compact prior-residual fusion & 3-arm Verifier ablation
+RCAEVAL_DATA=./rcaeval_bench/results/rcaeval_dataset.json \
+RCAEVAL_V2_RESULTS=./rcaeval_bench/results/rcaeval_v2_results.json \
+python3 rcaeval_bench/rcaeval_v2_evolve.py
 ```
